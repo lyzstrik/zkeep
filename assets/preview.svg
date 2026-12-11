@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="530" viewBox="0 0 800 530" role="img" aria-label="zkeep CLI preview showing hardware token detection, post-quantum encryption, free-tier hard cap, and disaster recovery">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#11131b"/>
+      <stop offset="100%" stop-color="#181c28"/>
+    </linearGradient>
+    <linearGradient id="titlebar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#222738"/>
+      <stop offset="100%" stop-color="#1a1e2c"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <style>
+      .mono { font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+      .title { font-family: "Inter", system-ui, -apple-system, sans-serif; font-size: 12.5px; font-weight: 600; fill: #9aa5ce; }
+      .prompt { fill: #7aa2f7; font-weight: 700; }
+      .cmd { fill: #e0e8ff; font-weight: 600; }
+      .dim { fill: #6c7699; }
+      .text { fill: #c0caf5; }
+      .cyan { fill: #7dcfff; font-weight: 600; }
+      .green { fill: #9ece6a; font-weight: 700; }
+      .yellow { fill: #e0af68; font-weight: 600; }
+      .magenta { fill: #bb9af7; font-weight: 600; }
+      .red { fill: #f7768e; font-weight: 600; }
+      .bold { fill: #e6ecff; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect x="14" y="10" width="772" height="508" rx="14" fill="url(#bg)" stroke="#2e354d" stroke-width="1.2" filter="url(#shadow)"/>
+  <path d="M 14 24 Q 14 10 28 10 L 772 10 Q 786 10 786 24 L 786 44 L 14 44 Z" fill="url(#titlebar)"/>
+  <line x1="14" y1="44" x2="786" y2="44" stroke="#2a3147" stroke-width="1"/>
+
+  <!-- Window controls -->
+  <circle cx="36" cy="27" r="6" fill="#f7768e"/>
+  <circle cx="56" cy="27" r="6" fill="#e0af68"/>
+  <circle cx="76" cy="27" r="6" fill="#9ece6a"/>
+  <text x="400" y="31" text-anchor="middle" class="title">zkeep — zero-knowledge post-quantum vault orchestrator</text>
+
+  <!-- Terminal content -->
+  <g class="mono" transform="translate(32, 72)">
+    <!-- Command 1: bare zkeep -->
+    <text x="0" y="0"><tspan class="prompt">❯</tspan> <tspan class="cmd">zkeep</tspan></text>
+    <text x="0" y="20"><tspan class="cyan">zkeep</tspan> <tspan class="bold">0.1.0</tspan>  <tspan class="dim">(~/.config/zkeep/config.toml)</tspan></text>
+
+    <text x="0" y="44" class="bold">Connected Hardware Tokens (2)</text>
+    <text x="0" y="62"><tspan class="green">  •</tspan> <tspan class="cyan">yubikey</tspan>    <tspan class="text">YubiKey Bio - FIDO Edition (1050:0402)</tspan> <tspan class="dim">[/sys/bus/usb/1-1]</tspan></text>
+    <text x="0" y="80"><tspan class="green">  •</tspan> <tspan class="cyan">tpm2</tspan>       <tspan class="text">TPM 2.0 Hardware Security Module</tspan> <tspan class="dim">[/dev/tpmrm0]</tspan></text>
+
+    <text x="0" y="106" class="bold">Enrolled Keys (3)</text>
+    <text x="0" y="124"><tspan class="cyan">  •</tspan> <tspan class="bold">bio</tspan>        <tspan class="text">fido2</tspan>   <tspan class="green">[PRESENT]</tspan> <tspan class="cyan">[PQ]</tspan> <tspan class="dim">age1pq1demo0pri…a1b2c3d4</tspan>  <tspan class="green">id:ok</tspan></text>
+    <text x="0" y="142"><tspan class="cyan">  •</tspan> <tspan class="bold">5nfc</tspan>       <tspan class="text">fido2</tspan>   <tspan class="dim">[offline]</tspan> <tspan class="cyan">[PQ]</tspan> <tspan class="dim">age1pq1demo0bkp…e5f6g7h8</tspan>  <tspan class="green">id:ok</tspan></text>
+    <text x="0" y="160"><tspan class="cyan">  •</tspan> <tspan class="bold">recovery</tspan>   <tspan class="text">age-pq</tspan>  <tspan class="dim">[offline]</tspan> <tspan class="cyan">[PQ]</tspan> <tspan class="dim">age1pq1demo0rec…90123456</tspan>  <tspan class="dim">public-only</tspan></text>
+
+    <text x="0" y="186" class="bold">Storage Backends (4)</text>
+    <text x="0" y="204"><tspan class="cyan">  •</tspan> <tspan class="bold">r2</tspan>         <tspan class="text">s3</tspan>      <tspan class="green">[READY]</tspan>     <tspan class="text">s3://zkeep-vault/</tspan> <tspan class="yellow">[cap 9.50 GB]</tspan></text>
+    <text x="0" y="222"><tspan class="cyan">  •</tspan> <tspan class="bold">b2</tspan>         <tspan class="text">s3</tspan>      <tspan class="green">[READY]</tspan>     <tspan class="text">s3://zkeep-vault/</tspan> <tspan class="yellow">[cap 9.50 GB]</tspan></text>
+    <text x="0" y="240"><tspan class="cyan">  •</tspan> <tspan class="bold">gdrive</tspan>     <tspan class="text">rclone</tspan>  <tspan class="green">[READY]</tspan>     <tspan class="text">gdrive:ZeroKnowledge/zkeep</tspan></text>
+    <text x="0" y="258"><tspan class="cyan">  •</tspan> <tspan class="bold">cold-usb</tspan>   <tspan class="text">local</tspan>   <tspan class="yellow">[UNPLUGGED]</tspan> <tspan class="text">/run/media/cold-usb/zkeep</tspan> <tspan class="dim">(auto-queue)</tspan></text>
+
+    <!-- Command 2: Pure-Rust Bitwarden RAM-streamed PQ backup -->
+    <text x="0" y="290"><tspan class="prompt">❯</tspan> <tspan class="cmd">zkeep backup bitwarden</tspan></text>
+    <text x="0" y="308"><tspan class="dim">-&gt; Exported Bitwarden pure-Rust native RAM export (214 items, 184 KB in /dev/shm)</tspan></text>
+    <text x="0" y="326"><tspan class="green">✓</tspan> <tspan class="bold">Backup 'bitwarden'</tspan> <tspan class="cyan">[vault]</tspan> <tspan class="text">snapshot=20261211T101500Z:</tspan> <tspan class="bold">184 KB → 41.2 KB</tspan> <tspan class="dim">(BLAKE3 9f8a…c21e)</tspan></text>
+    <text x="0" y="344"><tspan class="dim">  Uploaded to:</tspan> <tspan class="cyan">r2, b2, gdrive</tspan>  <tspan class="dim">|</tspan>  <tspan class="dim">Queued offline:</tspan> <tspan class="yellow">cold-usb</tspan>  <tspan class="dim">|</tspan>  <tspan class="green">RAM zero-scrubbed</tspan></text>
+
+    <!-- Command 3: Quota dashboard -->
+    <text x="0" y="376"><tspan class="prompt">❯</tspan> <tspan class="cmd">zkeep quota</tspan></text>
+    <text x="0" y="396"><tspan class="bold">  r2</tspan>         <tspan class="green">[█░░░░░░░░░░░░░░░]   2.4%</tspan>   <tspan class="text">228.4 MB / 9.50 GB</tspan>   <tspan class="dim">42 objects</tspan></text>
+    <text x="0" y="414"><tspan class="bold">  b2</tspan>         <tspan class="green">[█░░░░░░░░░░░░░░░]   2.4%</tspan>   <tspan class="text">228.4 MB / 9.50 GB</tspan>   <tspan class="dim">42 objects</tspan></text>
+    <text x="0" y="432"><tspan class="bold">  gdrive</tspan>     <tspan class="dim">[     no cap     ]       </tspan>   <tspan class="text"> 48.2 GB / unlimited</tspan>  <tspan class="dim">restic + vaults</tspan></text>
+  </g>
+</svg>

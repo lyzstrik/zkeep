@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a crash, encryption/restore issue, or unexpected behavior
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        **Never paste private keys, `AGE-SECRET-KEY-` values, API secrets, PINs, or vault contents here.**
+        For security vulnerabilities, use GitHub Private Vulnerability Reporting instead.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `zkeep ...`
+        2. Observe error...
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `zkeep doctor --json` (redacted if needed)
+      render: json

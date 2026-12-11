@@ -1,0 +1,127 @@
+# Example zkeep configuration (~/.config/zkeep/config.toml, chmod 600)
+# Contains ONLY public keys, non-secret hardware stubs, and storage metadata.
+# Secrets (S3 keys, Bitwarden API keys, KeePass passwords) live in encrypted
+# ~/.config/zkeep/secrets.age (`zkeep secret set ...`) or `[secret_cmds]`.
+
+# Non-secret index of secret names stored inside ~/.config/zkeep/secrets.age
+secret_names = [
+  "r2/access_key",
+  "r2/secret_key",
+  "b2/access_key",
+  "b2/secret_key",
+  "bitwarden/client_id",
+  "bitwarden/client_secret",
+]
+
+# Optional external secret providers (argv executed directly without a shell)
+[secret_cmds]
+# "r2/secret_key" = ["systemd-creds", "decrypt", "--name=r2-secret", "/etc/credstore.encrypted/r2-secret"]
+
+# --- 1. Hardware & Offline Post-Quantum Keys (ML-KEM-768 + X25519) ---
+
+[[keys]]
+id = "bio"
+label = "YubiKey Bio - Primary FIDO2 PQ"
+kind = "fido2-hmac"
+recipient = "age1pq1exampleprimaryyubikeyrecipientplaceholder0000000000000000"
+identity_file = "~/.config/age/bio.identity"
+usb_match = "1050:0402"
+
+[[keys]]
+id = "5nfc"
+label = "YubiKey 5 NFC - Backup FIDO2 PQ"
+kind = "fido2-hmac"
+recipient = "age1pq1examplebackupyubikeyrecipientplaceholder00000000000000000"
+identity_file = "~/.config/age/5nfc.identity"
+usb_match = "1050:0407"
+serial = 12345678
+
+[[keys]]
+id = "recovery"
+label = "Offline Sealed Paper / Steel Recovery Key (PQ)"
+kind = "age-pq-offline"
+recipient = "age1pq1exampleofflinerecoveryrecipientplaceholder000000000000000"
+
+# --- 2. Zero-Knowledge Storage Backends ---
+
+[[storages]]
+id = "r2"
+kind = "s3"
+s3_endpoint = "https://<ACCOUNT_ID>.eu.r2.cloudflarestorage.com"
+s3_region = "auto"
+s3_bucket = "zkeep-vault"
+s3_access_key_secret = "r2/access_key"
+s3_secret_key_secret = "r2/secret_key"
+max_storage_bytes = 9500000000 # 9.50 GB client-side free-tier hard cap
+
+[[storages]]
+id = "b2"
+kind = "s3"
+s3_endpoint = "https://s3.eu-central-003.backblazeb2.com"
+s3_region = "eu-central-003"
+s3_bucket = "zkeep-vault"
+s3_access_key_secret = "b2/access_key"
+s3_secret_key_secret = "b2/secret_key"
+max_storage_bytes = 9500000000 # 9.50 GB client-side free-tier hard cap
+
+[[storages]]
+id = "gdrive"
+kind = "rclone"
+remote = "gdrive:ZeroKnowledge/zkeep"
+
+[[storages]]
+id = "cold-usb"
+kind = "local"
+path = "/run/media/user/COLD-USB/zkeep"
+optional_when_unplugged = true # Auto-queues encrypted archives when unplugged
+
+# --- 3. Backup & Password Manager Profiles ---
+
+[[profiles]]
+id = "bitwarden"
+description = "Bitwarden pure-Rust native RAM-streamed PQ vault"
+engine = "vault"
+keys = ["bio", "5nfc", "recovery"]
+storages = ["r2", "b2", "gdrive", "cold-usb"]
+compression_level = 3
+retention_keep_last = 10
+
+[profiles.source]
+kind = "bitwarden"
+server_url = "eu"
+sync = true
+secret_prefix = "bitwarden"
+
+[[profiles]]
+id = "keepass"
+description = "KeePass pure-Rust KDBX RAM-streamed PQ vault"
+engine = "vault"
+keys = ["bio", "5nfc", "recovery"]
+storages = ["r2", "b2", "cold-usb"]
+retention_keep_last = 10
+
+[profiles.source]
+kind = "keepass"
+kdbx_path = "~/Documents/vault.kdbx"
+include_attachments = true
+secret_prefix = "keepass"
+
+[[profiles]]
+id = "dotfiles"
+description = "Critical SSH, GPG, and signing configs"
+engine = "vault"
+keys = ["bio", "5nfc", "recovery"]
+storages = ["r2", "b2", "cold-usb"]
+paths = ["~/.ssh", "~/.config/age"]
+excludes = ["*.log", "agent.sock"]
+retention_keep_last = 15
+
+[[profiles]]
+id = "photos"
+description = "Deduplicated media library"
+engine = "restic"
+keys = ["bio", "5nfc", "recovery"]
+storages = ["gdrive", "cold-usb"]
+paths = ["~/Pictures"]
+excludes = [".thumbnails", "Cache"]
+retention_keep_last = 20

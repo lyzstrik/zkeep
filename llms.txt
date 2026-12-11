@@ -1,0 +1,24 @@
+# zkeep
+
+> Zero-knowledge Post-Quantum (`ML-KEM-768 + X25519`) backup and hardware-key vault orchestrator in Rust.
+
+## Overview
+`zkeep` encrypts secrets, password manager vaults, and directories locally across multiple independent hardware tokens (YubiKey FIDO2/PIV, TPM 2.0, Tillitis TKey) plus an offline paper/steel recovery key, replicates encrypted snapshots across multiple cloud and cold-USB destinations with optional client-side free-tier hard caps, and publishes a public-only bilingual `RECOVERY.md` kit enabling recovery on any bare Linux Live ISO without `zkeep`.
+
+## Core Modules
+- `src/hardware.rs`: USB HID/smartcard & TPM 2.0 detection (`/sys/bus/usb/devices`, `/dev/tpmrm0`, `ykman`).
+- `src/keys/mod.rs`: `age 0.13` Post-Quantum (`ML-KEM-768 + X25519`) & classic encryption, direct `/dev/tty` `TerminalCallbacks`, single-prompt auto-key selection.
+- `src/secrets.rs`: Encrypted local secret store (`~/.config/zkeep/secrets.age`) + shell-less `[secret_cmds]` providers (`systemd-creds`, `secret-tool`, `pass`) + env fallback.
+- `src/storage/`: `StorageBackend` trait (`local`, `rclone`, `s3`, `sftp`), `QuotaBackend` hard-cap decorator, offline `PendingQueue` (`zkeep sync`).
+- `src/engines/`: `VaultEngine` (`tar.zst.age` + BLAKE3 + `/dev/shm` `zkeep edit`) and `ResticEngine` (deduplicated repos with PQ-wrapped random 256-bit repo keys).
+- `src/sources/`: RAM-only (`/dev/shm`) exporters — pure-Rust Bitwarden/Vaultwarden sync & decrypt (`PBKDF2`/`Argon2id` + `HKDF` + `AES-256-CBC/HMAC-SHA256`), pure-Rust KeePass `.kdbx` v3/v4, `pass`, `gopass`, `1password`, and custom commands.
+- `src/cli.rs` & `src/cli_ux.rs`: Ergonomic preset-driven CLI (`setup`, `add`, `backup`, `restore`, `snaps`, `edit`, `secret`, `quota`, `doctor`, `demo`, `completions`) + `--json` API + backward-compatible plumbing commands.
+- `src/completions.rs`: Dynamic `clap_complete` (`CompleteEnv`) Tab completion for `zsh`, `bash`, and `fish` (config-only, <5ms, zero hardware/network I/O).
+
+## Key Commands
+- `zkeep demo` — 1-second isolated `/tmp` live sandbox demonstrating PQ encryption, quota guard, offline USB sync, and paper-key restore.
+- `zkeep setup` — interactive onboarding wizard.
+- `zkeep add r2|b2|oci|s3|gdrive|usb|yubikey|tpm|recovery|files|bitwarden|keepass|pass|gopass|1password|cmd`
+- `zkeep secret set|ls|rm <name>`
+- `zkeep backup [profile|--all]`, `zkeep restore <profile> --to <dir>`, `zkeep quota`, `zkeep sync`, `zkeep doctor`
+- `zkeep completions --install`

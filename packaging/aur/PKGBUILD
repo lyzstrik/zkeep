@@ -1,0 +1,48 @@
+# Maintainer: lyzstrik <https://github.com/lyzstrik>
+pkgname=zkeep
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Zero-knowledge post-quantum backup & hardware-key vault orchestrator'
+arch=('x86_64' 'aarch64')
+url='https://github.com/lyzstrik/zkeep'
+license=('MIT')
+depends=('gcc-libs' 'glibc')
+makedepends=('cargo')
+optdepends=(
+  'age: standalone Live-ISO disaster recovery without zkeep'
+  'age-plugin-fido2-hmac: YubiKey / FIDO2 hardware key encryption'
+  'age-plugin-yubikey: YubiKey PIV hardware slot encryption'
+  'age-plugin-tpm: TPM 2.0 key sealing'
+  'pcsclite: smartcard daemon for hardware tokens'
+  'rclone: Google Drive, Proton Drive, and 70+ cloud backends'
+  'restic: deduplicated backup engine for large folders'
+)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/lyzstrik/$pkgname/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm0755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm0644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm0644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm0644 examples/config.example.toml "$pkgdir/usr/share/doc/$pkgname/config.example.toml"
+}
