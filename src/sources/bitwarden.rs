@@ -134,9 +134,34 @@ mod native {
         })
     }
 
+    const BW_CLIENT_NAME: &str = "cli";
+    const BW_CLIENT_VERSION: &str = "2026.1.0";
+    const BW_DEVICE_TYPE: &str = "23";
+
     #[derive(Debug, Deserialize)]
     struct TokenResponse {
         access_token: String,
+        #[serde(default, rename = "Kdf", alias = "kdf")]
+        kdf: Option<u32>,
+        #[serde(default, rename = "KdfIterations", alias = "kdfIterations")]
+        kdf_iterations: Option<u32>,
+        #[serde(default, rename = "KdfMemory", alias = "kdfMemory")]
+        kdf_memory: Option<u32>,
+        #[serde(default, rename = "KdfParallelism", alias = "kdfParallelism")]
+        kdf_parallelism: Option<u32>,
+    }
+
+    #[derive(Debug, Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct PreloginResponse {
+        #[serde(default, alias = "Kdf")]
+        kdf: Option<u32>,
+        #[serde(default, alias = "KdfIterations")]
+        kdf_iterations: Option<u32>,
+        #[serde(default, alias = "KdfMemory")]
+        kdf_memory: Option<u32>,
+        #[serde(default, alias = "KdfParallelism")]
+        kdf_parallelism: Option<u32>,
     }
 
     #[derive(Debug, Deserialize)]
@@ -497,13 +522,17 @@ mod native {
             ("scope", "api"),
             ("client_id", client_id),
             ("client_secret", client_secret),
-            ("device_type", "21"),
+            ("device_type", BW_DEVICE_TYPE),
             ("device_identifier", device_id.as_str()),
             ("device_name", "zkeep"),
         ]);
 
         let resp = attohttpc::post(&token_url)
             .header("User-Agent", concat!("zkeep/", env!("CARGO_PKG_VERSION")))
+            .header("Bitwarden-Client-Name", BW_CLIENT_NAME)
+            .header("Bitwarden-Client-Version", BW_CLIENT_VERSION)
+            .header("Device-Type", BW_DEVICE_TYPE)
+            .header("Accept", "application/json")
             .header("Content-Type", "application/x-www-form-urlencoded")
             .text(form_body.as_str())
             .send()
@@ -531,6 +560,10 @@ mod native {
         let sync_resp = attohttpc::get(&sync_url)
             .header("Authorization", format!("Bearer {}", access_token.as_str()))
             .header("User-Agent", concat!("zkeep/", env!("CARGO_PKG_VERSION")))
+            .header("Bitwarden-Client-Name", BW_CLIENT_NAME)
+            .header("Bitwarden-Client-Version", BW_CLIENT_VERSION)
+            .header("Device-Type", BW_DEVICE_TYPE)
+            .header("Accept", "application/json")
             .send()
             .map_err(|e| {
                 ZkeepError::Engine(format!(
@@ -545,9 +578,51 @@ mod native {
             )));
         }
 
-        let payload: SyncPayload = sync_resp.json().map_err(|e| {
+        let mut payload: SyncPayload = sync_resp.json().map_err(|e| {
             ZkeepError::Engine(format!("failed to parse Bitwarden `/sync` JSON: {e}"))
         })?;
+
+        // Populate authoritative KDF settings (PBKDF2 vs Argon2id) from token response or `/accounts/prelogin`,
+        // because Bitwarden's `/sync` profile payload often omits KDF parameters.
+        if let Some(kdf) = token_body.kdf {
+            payload.profile.kdf = kdf;
+            if let Some(iters) = token_body.kdf_iterations {
+                payload.profile.kdf_iterations = iters;
+            }
+            if token_body.kdf_memory.is_some() {
+                payload.profile.kdf_memory = token_body.kdf_memory;
+            }
+            if token_body.kdf_parallelism.is_some() {
+                payload.profile.kdf_parallelism = token_body.kdf_parallelism;
+            }
+        } else {
+            let prelogin_url = format!("{}/accounts/prelogin", endpoints.identity);
+            let pre_body = serde_json::json!({ "email": payload.profile.email });
+            if let Ok(pre_resp) = attohttpc::post(&prelogin_url)
+                .header("User-Agent", concat!("zkeep/", env!("CARGO_PKG_VERSION")))
+                .header("Bitwarden-Client-Name", BW_CLIENT_NAME)
+                .header("Bitwarden-Client-Version", BW_CLIENT_VERSION)
+                .header("Accept", "application/json")
+                .json(&pre_body)
+                .and_then(|req| req.send())
+                && pre_resp.is_success()
+                && let Ok(pre) = pre_resp.json::<PreloginResponse>()
+            {
+                if let Some(kdf) = pre.kdf {
+                    payload.profile.kdf = kdf;
+                }
+                if let Some(iters) = pre.kdf_iterations {
+                    payload.profile.kdf_iterations = iters;
+                }
+                if pre.kdf_memory.is_some() {
+                    payload.profile.kdf_memory = pre.kdf_memory;
+                }
+                if pre.kdf_parallelism.is_some() {
+                    payload.profile.kdf_parallelism = pre.kdf_parallelism;
+                }
+            }
+        }
+
         Ok(payload)
     }
 
