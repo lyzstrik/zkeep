@@ -13,6 +13,19 @@
 5. **Tar Traversal Defense**: Vault restore rejects absolute paths, `..` traversal components, symlinks escaping the target directory, and verifies BLAKE3 hashes before extraction.
 6. **Client-Side Free-Tier Quota Scope**: `max_storage_bytes` (`zkeep quota`) guards total stored volume prior to upload; it cannot prevent concurrent external writers from filling a bucket or meter provider-specific API request/egress charges. Combine with provider-side budget alerts.
 
+## Release Verification (Hardware OpenPGP)
+
+Official release `SHA256SUMS.txt` files can be verified against the maintainer's hardware-backed OpenPGP key (stored on YubiKey 5 NFC, master key offline):
+
+- **Fingerprint**: `6D77 51DD 14C1 5D7B 6453 8027 6DA6 8270 81C2 F95D`
+- **Keyserver**: `hkps://keys.openpgp.org` / `https://github.com/lyzstrik.gpg`
+
+```bash
+gpg --keyserver hkps://keys.openpgp.org --recv-keys 6D7751DD14C15D7B645380276DA6827081C2F95D
+gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Reporting a Vulnerability
 
 If you discover a cryptographic, memory-handling, path-traversal, or secret-leak vulnerability in `zkeep`, please **do not open a public GitHub issue**.
