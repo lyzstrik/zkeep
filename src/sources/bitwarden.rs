@@ -522,9 +522,9 @@ mod native {
             ("scope", "api"),
             ("client_id", client_id),
             ("client_secret", client_secret),
-            ("device_type", BW_DEVICE_TYPE),
-            ("device_identifier", device_id.as_str()),
-            ("device_name", "zkeep"),
+            ("deviceType", BW_DEVICE_TYPE),
+            ("deviceIdentifier", device_id.as_str()),
+            ("deviceName", "zkeep"),
         ]);
 
         let resp = attohttpc::post(&token_url)
@@ -706,6 +706,9 @@ impl BitwardenSource {
             }
         };
 
+        let payload =
+            native::fetch_sync_payload(&endpoints, client_id.as_str(), client_secret.as_str())?;
+
         let master_password = match crate::secrets::resolve_secret_with_default_config(
             &pw_secret,
             Some("BW_PASSWORD"),
@@ -716,8 +719,6 @@ impl BitwardenSource {
             )?,
         };
 
-        let payload =
-            native::fetch_sync_payload(&endpoints, client_id.as_str(), client_secret.as_str())?;
         let (export_doc, item_count, skipped_org) = native::decrypt_sync_payload(
             &payload,
             master_password.as_str(),
