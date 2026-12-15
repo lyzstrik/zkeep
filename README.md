@@ -36,7 +36,7 @@ Cloud providers, password managers, and single hardware tokens should never be s
 - **Pure-Rust Password Manager Integrations** — native **Bitwarden / Vaultwarden** sync & client-side decryption (PBKDF2-SHA256 / Argon2id + HKDF-SHA256 + AES-256-CBC/HMAC-SHA256 + per-cipher keys, EU/US/self-hosted, zero Node.js `bw` binary needed) and native **KeePass `.kdbx` v3/v4** reader, plus `pass`, `gopass`, `1password`, and arbitrary stdout commands.
 - **Free-Tier Hard Quota Guard** — `--cap 9.5GB` (automatic on `add r2` and `add b2`, `19GB` on `add oci`) verifies total bucket usage *before* uploading a single byte so you never accidentally exceed free-tier storage limits.
 - **Offline USB Queue (`sync`)** — unplug your cold drive, keep backing up; encrypted archives queue locally and flush automatically with BLAKE3 verification when you run `zkeep sync`.
-- **Dynamic Tab Completion & Dual API** — live `<TAB>` completion for your configured profiles, storages, keys, and secret names (`zsh`, `bash`, `fish`), plus `--json` on every command and a clean Rust library (`lib.rs`) for TUI frontends like [`archkeeper`](https://github.com/lyzstrik).
+- **Dynamic Tab Completion & Dual API** — live `<TAB>` completion for your configured profiles, storages, keys, and secret names (`zsh`, `bash`, `fish`), plus `--json` on every command and a clean Rust library (`lib.rs`) for TUI frontends like [`kairn`](https://github.com/lyzstrik/kairn).
 
 ---
 
